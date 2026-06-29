@@ -4,6 +4,11 @@ public class UserService {
   private final UserMapper userMapper;
   private final PasswordEncoder passwordEncoder;
 
+  public UserService(UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    this.userMapper = userMapper;
+    this.passwordEncoder = passwordEncoder;
+  }
+
   // ユーザー登録
   public User register(UserRegistrationForm form) {
     User existing = userMapper.findByEmail(form.getEmail());
@@ -18,20 +23,6 @@ public class UserService {
     userMapper.insert(user);
 
     return userMapper.findById(user.getId());
-  }
-
-  // ログイン認証
-  public User authenticate(LoginForm form) {
-    User user = userMapper.findByEmail(form.getEmail());
-    if (user == null) {
-      throw new IllegalArgumentException("認証失敗");
-    }
-
-    if (!passwordEncoder.matches(form.getPassword(), user.getPassword())) {
-      throw new IllegalArgumentException("認証失敗");
-    }
-
-    return user;
   }
 
   // ユーザー一覧取得
@@ -63,4 +54,3 @@ public class UserService {
     return userMapper.findByEmail(email) != null;
   }
 }
-
